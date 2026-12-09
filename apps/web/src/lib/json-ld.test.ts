@@ -12,7 +12,7 @@ const profile = {
   links: {
     email: 'mirza@najafov.dev',
     github: 'https://github.com/mirzanajafov',
-    linkedin: 'https://www.linkedin.com/in/mirza-nacafov',
+    linkedin: 'https://www.linkedin.com/in/mirza-najafov',
   },
 };
 
