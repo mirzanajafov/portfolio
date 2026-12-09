@@ -1,5 +1,5 @@
 problem: >-
-  Every SaaS app ends up answering "can this person read this document?". It starts as an owner
+  Every SaaS app ends up answering "can this person read this document?" It starts as an owner
   column, then come folders, nested teams and shares, and the answer becomes a walk over a
   graph that changes all the time. Google's Zanzibar paper stores permissions as relation tuples and
   answers by walking them, and SpiceDB and OpenFGA are built on it. I built it in TypeScript on one
