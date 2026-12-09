@@ -1,5 +1,5 @@
 name: FiveFamilies
-order: 4
+order: 5
 hook: Raft from scratch in Go, checked under partitions, crashes and pauses
 summary: >-
   Raft written from scratch in Go, with a write-ahead log, snapshots, membership changes and three

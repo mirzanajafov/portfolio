@@ -1,13 +1,17 @@
 {
   "engine": "keyword",
-  "questions": 67,
-  "hits": 61,
+  "questions": 76,
+  "hits": 70,
   "refusals": 0,
-  "hitRate": 0.91,
+  "hitRate": 0.921,
   "byProject": {
     "carwash-ledger": {
       "questions": 8,
       "hits": 8
+    },
+    "szechuan-sauce": {
+      "questions": 9,
+      "hits": 9
     },
     "keymaker": {
       "questions": 8,
@@ -243,6 +247,133 @@
       "refused": false
     },
     {
+      "project": "szechuan-sauce",
+      "question": "What happened when 10,000 buyers hit Szechuan Sauce in one second?",
+      "expected": [
+        "szechuan-sauce/drop-10000"
+      ],
+      "cited": [
+        "szechuan-sauce/drop-10000",
+        "szechuan-sauce/optimistic"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "szechuan-sauce",
+      "question": "How do you know Szechuan Sauce never oversold?",
+      "expected": [
+        "szechuan-sauce/checker",
+        "szechuan-sauce/campaign"
+      ],
+      "cited": [
+        "szechuan-sauce/checker",
+        "szechuan-sauce/redis-not-truth"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "szechuan-sauce",
+      "question": "Why does the plain UPDATE in Szechuan Sauce top out at about 200 purchases a second?",
+      "expected": [
+        "szechuan-sauce/update-ceiling"
+      ],
+      "cited": [
+        "szechuan-sauce/update-ceiling"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "szechuan-sauce",
+      "question": "Why did optimistic locking fail in Szechuan Sauce?",
+      "expected": [
+        "szechuan-sauce/optimistic"
+      ],
+      "cited": [
+        "szechuan-sauce/optimistic"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "szechuan-sauce",
+      "question": "What happens in Szechuan Sauce when Redis loses data?",
+      "expected": [
+        "szechuan-sauce/redis-not-truth",
+        "szechuan-sauce/faults"
+      ],
+      "cited": [
+        "szechuan-sauce/case-study/decision-2"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "szechuan-sauce",
+      "question": "Is the Szechuan Sauce waiting room fair?",
+      "expected": [
+        "szechuan-sauce/fairness",
+        "szechuan-sauce/room-price"
+      ],
+      "cited": [
+        "szechuan-sauce/bots",
+        "szechuan-sauce/fairness"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "szechuan-sauce",
+      "question": "How well does Szechuan Sauce keep bots out?",
+      "expected": [
+        "szechuan-sauce/bots",
+        "szechuan-sauce/shared-address"
+      ],
+      "cited": [
+        "szechuan-sauce/bots",
+        "szechuan-sauce/simulated"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "szechuan-sauce",
+      "question": "How long does the Szechuan Sauce proof of work take on a phone?",
+      "expected": [
+        "szechuan-sauce/pow"
+      ],
+      "cited": [
+        "szechuan-sauce/pow"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "szechuan-sauce",
+      "question": "What went wrong when you deployed Szechuan Sauce on a shared server?",
+      "expected": [
+        "szechuan-sauce/server-caps",
+        "szechuan-sauce/fail-open"
+      ],
+      "cited": [
+        "szechuan-sauce/server-caps",
+        "szechuan-sauce/laptop-only"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
       "project": "keymaker",
       "question": "How do you know Keymaker never gives a wrong answer?",
       "expected": [
@@ -264,8 +395,8 @@
         "keymaker/revoke-window"
       ],
       "cited": [
-        "keymaker/revoke-window",
-        "keymaker/zookie"
+        "keymaker/zookie",
+        "keymaker/revoke-window"
       ],
       "withheld": [],
       "hit": true,
@@ -598,7 +729,7 @@
       ],
       "cited": [
         "matchium/half-the-questions",
-        "matchium/case-study/decision-1"
+        "matchium/kalman-beliefs"
       ],
       "withheld": [],
       "hit": true,
@@ -806,8 +937,8 @@
         "marauder/wrong-exponent"
       ],
       "cited": [
-        "marauder/case-study/decision-2",
-        "marauder/wrong-exponent"
+        "marauder/wrong-exponent",
+        "marauder/case-study/decision-2"
       ],
       "withheld": [],
       "hit": true,
