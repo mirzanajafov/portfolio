@@ -14,7 +14,7 @@ stack: [NestJS, Fastify, PostgreSQL, Next.js]
 headline: four-hour-run
 facts:
   - id: four-hour-run
-    text: A four-hour run of 8,166,161 concurrent operations had no violation against a separate reference evaluator, and the same harness caught each of the 16 bugs I planted in 20 of 20 seeds.
+    text: In a four-hour run of 8,166,161 concurrent operations, a separate reference evaluator found no wrong answer, and the same harness caught each of the 16 bugs I planted in 20 of 20 seeds.
     kind: measured
     source: { file: README.md, section: Does it hold? }
   - id: planted-bugs
@@ -22,7 +22,7 @@ facts:
     kind: measured
     source: { file: README.md, section: Does it hold? }
   - id: reference-evaluator
-    text: Every answer is checked against a reference evaluator written apart from the engine, a plain loop to a fixed point that a lint rule stops from importing anything but the schema parser. A run with a zero coverage counter doesn't count.
+    text: Every answer is checked against a reference evaluator kept apart from the engine, a plain loop to a fixed point that a lint rule stops from importing anything but the schema parser. A run with a zero coverage counter doesn't count.
     kind: design
     source: { file: README.md, section: Does it hold? }
   - id: abort-signal-leak
@@ -30,11 +30,11 @@ facts:
     kind: measured
     source: { file: README.md, section: Does it hold? }
   - id: zookie
-    text: A content write stores a zookie for a snapshot that already includes the revoke, and a check that carries it runs at a snapshot at least that fresh, so a cache that is behind can't show a removed user what was written after.
+    text: A content write stores a zookie for a snapshot that already includes the revoke, and a check that carries it runs at a snapshot at least that fresh, so a cache that is behind can't show a removed user what was saved after.
     kind: design
     source: { file: README.md, section: Consistency and zookies }
   - id: revoke-window
-    text: The zookie covers content written after a revoke, not the moment of it. With the default 1 s window, someone just removed can still read what was already there for up to one window.
+    text: The zookie covers content saved after a revoke, not the moment of it. With the default 1 s window, someone just removed can still read what was already there for up to one window.
     kind: design
     source: { file: README.md, section: Consistency and zookies }
   - id: zookie-epoch
@@ -70,7 +70,7 @@ facts:
     kind: measured
     source: { file: README.md, section: How fast is it? }
   - id: typescript-cost
-    text: I wrote the service in TypeScript with NestJS on Fastify, so each process has one event loop. NestJS costs about 0.16 to 0.19 ms of CPU a request on top of plain Fastify, and Go would have used every core in one process.
+    text: The service is written in TypeScript with NestJS on Fastify, so each process has one event loop. NestJS costs about 0.16 to 0.19 ms of CPU a request on top of plain Fastify, and Go would have used every core in one process.
     kind: measured
     source: { file: README.md, section: Why TypeScript and HTTP }
   - id: memory-caps

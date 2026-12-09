@@ -4,7 +4,7 @@ problem: >-
   graph that changes all the time. Google's Zanzibar paper stores permissions as relation tuples and
   answers by walking them, and SpiceDB and OpenFGA are built on it. I built it in TypeScript on one
   Postgres to find which parts are hard. The walk wasn't. The hard part is the new enemy
-  problem: someone removed from a document reads what is written in it afterwards, because a cache a
+  problem: someone removed from a document reads what is added to it afterwards, because a cache a
   little behind still says yes.
 decisions:
   - title: One counter row for revisions
@@ -32,7 +32,7 @@ decisions:
     body: >-
       Eight clients call the real modules at once on real Postgres, with garbage collection at full
       pressure and delay points that turn races that would take hours into ones every few seconds.
-      Every answer has to match a reference evaluator written apart from the engine, at the snapshot
+      Every answer has to match a reference evaluator kept apart from the engine, at the snapshot
       it names, and a run that never went through the caches, the index or the refused snapshots
       doesn't count. A harness that never fails proves nothing, so I planted 16 bugs behind
       switches, such as a cache key without the revision or garbage collection that ignores a
@@ -58,7 +58,7 @@ proof: >-
   barriers instead of sleeps, and a two-minute clean run of the harness is part of every CI run.
 next: >-
   There is one region and one Postgres primary, so no replicas, no distributed cache and no dispatch
-  between processes, and every number comes from one laptop with generated worlds. Next I'd try
+  between processes, and every number comes from one laptop and generated test data. Next I'd try
   named prepared statements, since planning takes 0.13 to 0.25 ms a statement, then give the
   generated company a bigger pool or fewer queries a check to move its ceiling of 200 a second, put a
   single writer in front of the counter row if writes ever need it, and add OpenFGA to the

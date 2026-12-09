@@ -1,4 +1,4 @@
-- question: How do you know Keymaker gives the right answer under concurrency?
+- question: How do you know Keymaker never gives a wrong answer?
   expects: [four-hour-run, planted-bugs]
 - question: How does Keymaker stop a revoked user from reading new content?
   expects: [zookie, revoke-window]
