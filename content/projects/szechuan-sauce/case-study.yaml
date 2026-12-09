@@ -51,12 +51,12 @@ decisions:
     facts: [laptop-only, server-caps, fail-open]
 proof: >-
   A checker that never fails proves nothing, so the naive approach is there to fail it, and it
-  oversold in every run, by 2,734 units at 10,000 buyers. The checker lives in its own package,
-  shares only the database and the approach names with the API, and replays every commit through a
-  logical replication slot. Nine more bugs, each planted in a test-only variant of the real code,
-  have a test the checker or a database constraint must catch. A campaign of 200 runs with a random
-  approach, fault and moment ended with 0 wrong verdicts, and all 81 fault runs got the verdict they
-  should.
+  oversold in every run, by a median of 2,734 units at 10,000 buyers. The checker lives in its own
+  package, shares only the database and the approach names with the API, and replays every commit
+  through a logical replication slot. Nine more bugs, each planted in a test-only variant of the
+  real code, have a test the checker or a database constraint must catch. A campaign of 200 runs
+  with a random approach, fault and moment ended with 0 wrong verdicts, and all 81 fault runs got
+  the verdict they should.
 next: >-
   The first thing I'd change is the queue at 50,000 buyers. In 8 probe runs it sold 0 of 1,000,
   because the winners' payments waited in the same connection pool as the burst, their holds lapsed
