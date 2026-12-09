@@ -193,7 +193,10 @@ export function buildCvPdf(content: Content, { ref }: { ref?: string } = {}): Pr
   }
 
   heading('Projects');
-  caseStudiesIn(projects).projectsWithCaseStudy.forEach((project, index) => {
+  const projectsOnCv = caseStudiesIn(projects).projectsWithCaseStudy.filter(
+    (project) => project.onCv,
+  );
+  projectsOnCv.forEach((project, index) => {
     if (index > 0) {
       doc.moveDown(0.4);
     }

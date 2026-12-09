@@ -1,0 +1,65 @@
+problem: >-
+  Every SaaS app ends up answering "can this person read this document?". It starts as an owner
+  column, then come folders, nested teams and shares, and the answer becomes a walk over a
+  graph that changes all the time. Google's Zanzibar paper stores permissions as relation tuples and
+  answers by walking them, and SpiceDB and OpenFGA are built on it. I built it in TypeScript on one
+  Postgres to find which parts are hard. The walk wasn't. The hard part is the new enemy
+  problem: someone removed from a document reads what is written in it afterwards, because a cache a
+  little behind still says yes.
+decisions:
+  - title: One counter row for revisions
+    body: >-
+      Every read happens at a revision, and a Postgres sequence isn't commit order. A write can take
+      revision 41 and commit after 42, so a snapshot at 42 changes after the fact, which is the
+      first bug I planted. I compared a counter row, per-tuple xid8 visibility the way SpiceDB does
+      it, and a single writer, and chose the row. One UPDATE with RETURNING holds its lock until
+      commit, so revisions follow commit order with no gaps and stay plain integers everywhere. The
+      price is serial writes that each wait for their own WAL flush, about 210 a second, where the
+      xid8 prototype reached 3,232 with 64 writers. I think that's the right trade where checks far
+      outnumber writes, but it is a hard ceiling.
+    facts: [counter-row, write-ceiling]
+  - title: Zookies, and caches keyed by revision
+    body: >-
+      A content write stores a zookie, a token for a snapshot that already includes the revoke, and
+      a check that carries it runs at a snapshot at least that fresh. The default mode rounds
+      snapshots to a 1 s window so checks can share cached work, so someone just removed can still
+      read what was already there for up to a second. Both caches and the sharing of in-flight
+      checks are keyed by revision, so nothing is invalidated and nothing expires, because a key
+      without the revision is exactly the stale answer the paper warns about. A check only waits for
+      an older one, so two checks never wait on each other, even when groups form a cycle.
+    facts: [zookie, revoke-window, cache-keys, cycles]
+  - title: A plain evaluator and planted bugs as the proof
+    body: >-
+      Eight clients call the real modules at once on real Postgres, with garbage collection at full
+      pressure and delay points that turn races that would take hours into ones every few seconds.
+      Every answer has to match a reference evaluator written apart from the engine, at the snapshot
+      it names, and a run that never went through the caches, the index or the refused snapshots
+      doesn't count. A harness that never fails proves nothing, so I planted 16 bugs behind
+      switches, such as a cache key without the revision or garbage collection that ignores a
+      snapshot still being read. Over 20 seeds each, all 320 runs caught their bug.
+    facts: [reference-evaluator, planted-bugs, four-hour-run]
+  - title: TypeScript, measured against SpiceDB
+    body: >-
+      I chose TypeScript and NestJS because the demo is Next.js and one toolchain shares the API
+      types, at the price of one event loop a process. Then I ran SpiceDB v1.57.1 on the same laptop
+      with the same schema file and load. It answered first on shallow worlds and in the plain cells
+      of a generated company of about 3.5 million tuples, and it held at least 3,200 checks a second
+      on the shallowest world against my 400. My flattened group index won wherever groups were deep
+      or wide, 3.70 ms against SpiceDB's 20.1 at depth 32. Part of every row is Go on 12 cores
+      against one Node event loop, which is the trade I made.
+    facts: [typescript-cost, spicedb, group-index]
+proof: >-
+  With every bug off, a four-hour run did 8,166,161 operations without a violation, 7,157,598 of
+  them checks and 505,096 writes, with two more clients going through the HTTP API. It took two
+  tries. The first died at 233 minutes on V8's heap limit, and a heap snapshot of a separate one-hour
+  run showed 201,221 AbortSignals held inside Node, because AbortSignal.any() over
+  AbortSignal.timeout keeps every signal it derives. Deadlines now come from a plain controller, and
+  a lint rule bans the timeout helper. Each planted bug also has two deterministic tests driven by
+  barriers instead of sleeps, and a two-minute clean run of the harness is part of every CI run.
+next: >-
+  There is one region and one Postgres primary, so no replicas, no distributed cache and no dispatch
+  between processes, and every number comes from one laptop with generated worlds. Next I'd try
+  named prepared statements, since planning takes 0.13 to 0.25 ms a statement, then give the
+  generated company a bigger pool or fewer queries a check to move its ceiling of 200 a second, put a
+  single writer in front of the counter row if writes ever need it, and add OpenFGA to the
+  comparison.
