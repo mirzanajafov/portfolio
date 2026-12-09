@@ -7,7 +7,7 @@
 - question: How does Keymaker compare with SpiceDB?
   expects: [spicedb]
 - question: How does Keymaker check deeply nested groups quickly?
-  expects: [group-index]
+  expects: [group-index, index-depth]
 - question: Why is Keymaker written in TypeScript and not Go?
   expects: [typescript-cost]
 - question: Why did Keymaker's first four-hour run crash?

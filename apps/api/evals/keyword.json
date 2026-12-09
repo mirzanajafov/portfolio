@@ -250,7 +250,6 @@
         "keymaker/planted-bugs"
       ],
       "cited": [
-        "keymaker/cycles",
         "keymaker/four-hour-run"
       ],
       "withheld": [],
@@ -294,8 +293,7 @@
         "keymaker/spicedb"
       ],
       "cited": [
-        "keymaker/spicedb",
-        "keymaker/revoke-window"
+        "keymaker/spicedb"
       ],
       "withheld": [],
       "hit": true,
@@ -305,10 +303,12 @@
       "project": "keymaker",
       "question": "How does Keymaker check deeply nested groups quickly?",
       "expected": [
-        "keymaker/group-index"
+        "keymaker/group-index",
+        "keymaker/index-depth"
       ],
       "cited": [
-        "keymaker/group-index"
+        "keymaker/group-index",
+        "keymaker/index-depth"
       ],
       "withheld": [],
       "hit": true,

@@ -26,13 +26,13 @@ facts:
     kind: design
     source: { file: README.md, section: Does it hold? }
   - id: abort-signal-leak
-    text: The first four-hour run died at 233 minutes on V8's heap limit, because AbortSignal.any() over AbortSignal.timeout keeps every signal it derives. In an offline test of 300,000 checks the fix ended at 14.5 MiB against 1,544.8.
+    text: "The first four-hour run died at 233 minutes on V8's heap limit: AbortSignal.any() over AbortSignal.timeout keeps every signal it derives. On a test world nesting far more any() calls, 22.6 a check, the fix ended at 14.5 MiB against 1,544.8."
     kind: measured
     source: { file: README.md, section: Does it hold? }
   - id: zookie
     text: A content write stores a zookie for a snapshot that already includes the revoke, and a check that carries it runs at a snapshot at least that fresh, so a cache that is behind can't show a removed user what was saved after.
     kind: design
-    source: { file: README.md, section: Consistency and zookies }
+    source: { file: README.md }
   - id: revoke-window
     text: The zookie covers content saved after a revoke, not the moment of it. With the default 1 s window, someone just removed can still read what was already there for up to one window.
     kind: design
@@ -54,15 +54,19 @@ facts:
     kind: design
     source: { file: README.md, section: The check }
   - id: cycles
-    text: Groups may form cycles. A step that comes back to an object on its own path answers no, which gives the least fixed point, an answer that depended on such a cut is never cached, and a walk past depth 64 is an error, never a quiet no.
+    text: Groups may form cycles. A step that reaches an object already on its path returns no, the least fixed point. A result that depended on such a cut isn't cached or shared, and a walk deeper than 64 is an error, not a silent no.
     kind: design
     source: { file: README.md, section: The check }
   - id: group-index
-    text: A flattened group index in memory answers nested groups with one intersection. On a chain 32 groups deep it checked in 4.28 ms at p50 against the walk's 16.0, and Postgres spent 7.2 to 7.7 CPU seconds on the cell against 37.5 to 37.7.
+    text: A flattened group index in memory, in the spirit of the paper's Leopard, keeps member-to-group and group-to-group maps and checks nested groups with one intersection, only for snapshots it has applied.
+    kind: design
+    source: { file: README.md, section: Nested groups }
+  - id: index-depth
+    text: In the index's own sessions, a check through a chain of 32 nested groups took 4.28 ms at p50 against the walk's 16.0, and Postgres spent 7.2 to 7.7 CPU seconds on that cell against 37.5 to 37.7.
     kind: measured
     source: { file: README.md, section: How fast is it? }
   - id: spicedb
-    text: Against SpiceDB v1.57.1 on the same laptop, schema and load, SpiceDB's p50 beat my walk in 8 of 12 uncached rows and my index in 4. It won on shallow worlds, and my index won wherever groups were deep or wide.
+    text: To compare, I ran SpiceDB v1.57.1 on the same laptop with the same schema and load. Its p50 beat my walk in 8 of 12 uncached rows and my index in 4. It won on shallow worlds, and my index won wherever groups were deep or wide.
     kind: measured
     source: { file: README.md, section: How fast is it? }
   - id: dedup
@@ -78,7 +82,7 @@ facts:
     kind: measured
     source: { file: README.md, section: How fast is it? }
   - id: demo
-    text: The demo gives each visitor a sandbox of a small company. Opening a document shows the walk behind the answer, step by step, and the race page plays the new enemy problem with the protection on and off.
+    text: The demo is a small company in a sandbox per visitor. Opening a document shows the walk that allowed or denied it, step by step, and the race page plays the new enemy problem with the protection on and off.
     kind: design
     source: { file: README.md, section: The demo }
   - id: demo-limits
