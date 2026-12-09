@@ -54,7 +54,7 @@ facts:
     kind: measured
     source: { file: README.md, section: The waiting room }
   - id: room-price
-    text: The room's price is time. Admission at 0.8 of capacity sets a floor of 6.25 s for 1,000 units at 160 a second, and units coming back stretched runs to up to about two and a half times theirs, 27 s for SELECT FOR UPDATE at 80 a second.
+    text: The room's price is time. Admission at 0.8 of capacity sets a floor of 6.25 s for 1,000 units at 160 a second and 12.5 s at 80. Returned units stretched runs to up to about two and a half times the floor, 27 s for SELECT FOR UPDATE at 80.
     kind: measured
     source: { file: README.md, section: The waiting room }
   - id: bots
@@ -62,7 +62,7 @@ facts:
     kind: measured
     source: { file: README.md, section: Bots }
   - id: pow
-    text: The proof of work to join takes a script 296 ms at the median on one laptop core and my phone, an iPhone 16 Pro, about 980 ms. The API checks a solution in 11 µs, so it slows a bot down and costs the server almost nothing.
+    text: A script solves the proof of work to join in 296 ms at the median on one laptop core, and my phone, an iPhone 16 Pro, takes about 980 ms. The API checks a solution in 11 µs, so it slows a bot down and costs the server almost nothing.
     kind: measured
     source: { file: README.md, section: Bots }
   - id: shared-address
@@ -74,7 +74,7 @@ facts:
     kind: measured
     source: { file: README.md, section: Running it next to my other apps }
   - id: fail-open
-    text: With the API at 0.4 CPU on Docker's 100 ms period and a 50 ms timeout, the rate limits failed open 36 times in one burst while Redis answered fine. Now the API counts purchases in its own memory while Redis does not answer.
+    text: On my laptop under the planned caps, with the API at 0.4 CPU on Docker's 100 ms period and a 50 ms timeout, the rate limits failed open 36 times in one burst while Redis answered fine. A 20 ms period and a 250 ms timeout took that to 0.
     kind: measured
     source: { file: README.md, section: Running it next to my other apps }
   - id: queue-50000

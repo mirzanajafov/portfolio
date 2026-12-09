@@ -42,12 +42,13 @@ decisions:
   - title: Measured on my laptop, capped on a shared server
     body: >-
       On the server my other demos keep 1.5 to 2.6 of its four cores busy, so every series ran on my
-      laptop, with an open-loop load generator I checked against k6. The demo runs on that server
-      under CPU caps, 2.4 CPUs and about 830 MB in all. Its first drops sold 15 and 0 of 1,000,
-      because the cap froze the lock holder in the middle of its statement, and a whole core for
-      Postgres with a 30-second hold fixed it. The caps also made the rate limits fail open in the
-      burst while Redis answered fine, so while Redis does not answer, the API counts purchases in
-      its own memory. That holds only while production runs one API instance.
+      laptop, with an open-loop generator I checked against k6. The demo runs there under caps, 2.4
+      CPUs and about 830 MB in all. Its first drops sold 15 and 0 of 1,000, because the cap froze
+      the lock holder mid-statement, and a whole core for Postgres with a 30-second hold fixed it.
+      The caps also made the rate limits fail open in the burst while Redis answered fine. A 250 ms
+      timeout fixed that on my laptop but not on the server, where 4,038 purchases still went
+      unchecked, so while Redis does not answer, the API counts purchases in its own memory. That
+      holds only while production runs one API instance.
     facts: [laptop-only, server-caps, fail-open]
 proof: >-
   A checker that never fails proves nothing, so the naive approach is there to fail it, and it
