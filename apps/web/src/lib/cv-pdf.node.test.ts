@@ -1,11 +1,13 @@
 import { inflateSync } from 'node:zlib';
-import { content, projectsWithCaseStudy, siteUrl } from '@portfolio/content';
+import { content, siteUrl } from '@portfolio/content';
 import { demoSites } from '@portfolio/content/analytics';
 import { pausePunctuation, phoneNumber } from '@portfolio/content/testing';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildCvPdf } from './cv-pdf';
 import { linkText } from './format';
+
+const slugsOnCv = ['carwash-ledger', 'portalgun', 'fivefamilies', 'matchium', 'poof', 'marauder'];
 
 let pdf: Buffer;
 let text = '';
@@ -101,10 +103,10 @@ describe('the CV as a PDF', () => {
     expect(targets.filter((hex) => hex.length > 4)).toEqual([]);
   });
 
-  it("shows each case-study project's measured result and links, and no other project's result", () => {
+  it("shows the measured result and links of each project on the CV, and no other project's result", () => {
     const unwrapped = text.replace(/-\s+/g, '-');
     for (const project of content.projects) {
-      if (project.caseStudy) {
+      if (slugsOnCv.includes(project.slug)) {
         const links = [project.links.live, project.links.repo]
           .filter((url) => url !== undefined)
           .map(linkText);
@@ -117,10 +119,11 @@ describe('the CV as a PDF', () => {
     }
   });
 
-  it('links the contacts and every case-study project once each, and nothing around them', () => {
+  it('links the contacts and each project on the CV once each, and nothing around them', () => {
     const uris = urisOf(pdf);
     const { links } = content.profile;
-    const projectLinks = projectsWithCaseStudy
+    const projectLinks = slugsOnCv
+      .flatMap((slug) => content.projects.filter((project) => project.slug === slug))
       .flatMap((project) => [
         `${siteUrl}/projects/${project.slug}`,
         project.links.live,

@@ -1,11 +1,15 @@
 {
   "engine": "keyword",
-  "questions": 59,
-  "hits": 53,
+  "questions": 67,
+  "hits": 61,
   "refusals": 0,
-  "hitRate": 0.898,
+  "hitRate": 0.91,
   "byProject": {
     "carwash-ledger": {
+      "questions": 8,
+      "hits": 8
+    },
+    "keymaker": {
       "questions": 8,
       "hits": 8
     },
@@ -147,7 +151,7 @@
       ],
       "cited": [
         "carwash-ledger/db-enforced",
-        "carwash-ledger/independent-checker"
+        "carwash-ledger/case-study/decision-1"
       ],
       "withheld": [],
       "hit": true,
@@ -173,7 +177,8 @@
         "carwash-ledger/idempotency-fence"
       ],
       "cited": [
-        "carwash-ledger/case-study/decision-3"
+        "carwash-ledger/case-study/decision-3",
+        "carwash-ledger/idempotency-fence"
       ],
       "withheld": [],
       "hit": true,
@@ -232,6 +237,118 @@
       "cited": [
         "carwash-ledger/online-migration",
         "carwash-ledger/simulated-bank"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "keymaker",
+      "question": "How do you know Keymaker never gives a wrong answer?",
+      "expected": [
+        "keymaker/four-hour-run",
+        "keymaker/planted-bugs"
+      ],
+      "cited": [
+        "keymaker/four-hour-run"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "keymaker",
+      "question": "How does Keymaker stop a revoked user from reading new content?",
+      "expected": [
+        "keymaker/zookie",
+        "keymaker/revoke-window"
+      ],
+      "cited": [
+        "keymaker/revoke-window",
+        "keymaker/zookie"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "keymaker",
+      "question": "Why does Keymaker number revisions with a counter row instead of a sequence?",
+      "expected": [
+        "keymaker/counter-row",
+        "keymaker/write-ceiling"
+      ],
+      "cited": [
+        "keymaker/counter-row",
+        "keymaker/write-ceiling"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "keymaker",
+      "question": "How does Keymaker compare with SpiceDB?",
+      "expected": [
+        "keymaker/spicedb"
+      ],
+      "cited": [
+        "keymaker/spicedb"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "keymaker",
+      "question": "How does Keymaker check deeply nested groups quickly?",
+      "expected": [
+        "keymaker/group-index",
+        "keymaker/index-depth"
+      ],
+      "cited": [
+        "keymaker/group-index",
+        "keymaker/index-depth"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "keymaker",
+      "question": "Why is Keymaker written in TypeScript and not Go?",
+      "expected": [
+        "keymaker/typescript-cost"
+      ],
+      "cited": [
+        "keymaker/typescript-cost"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "keymaker",
+      "question": "Why did Keymaker's first four-hour run crash?",
+      "expected": [
+        "keymaker/abort-signal-leak"
+      ],
+      "cited": [
+        "keymaker/abort-signal-leak",
+        "keymaker/four-hour-run"
+      ],
+      "withheld": [],
+      "hit": true,
+      "refused": false
+    },
+    {
+      "project": "keymaker",
+      "question": "How does Keymaker cache checks without serving stale answers?",
+      "expected": [
+        "keymaker/cache-keys"
+      ],
+      "cited": [
+        "keymaker/case-study/decision-2"
       ],
       "withheld": [],
       "hit": true,
@@ -302,8 +419,7 @@
         "portalgun/in-flight-memory"
       ],
       "cited": [
-        "portalgun/admission-cap",
-        "portalgun/in-flight-memory"
+        "portalgun/case-study/decision-1"
       ],
       "withheld": [],
       "hit": true,
@@ -482,7 +598,7 @@
       ],
       "cited": [
         "matchium/half-the-questions",
-        "matchium/kalman-beliefs"
+        "matchium/case-study/decision-1"
       ],
       "withheld": [],
       "hit": true,
@@ -565,8 +681,7 @@
         "poof/preemption"
       ],
       "cited": [
-        "poof/pool-beats-splitting",
-        "poof/case-study/decision-2"
+        "poof/pool-beats-splitting"
       ],
       "withheld": [],
       "hit": true,

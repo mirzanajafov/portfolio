@@ -83,6 +83,7 @@ export const projectSchema = z
     facts: z.array(factSchema).min(1),
     health: z.url().optional(),
     knowledge: z.array(z.string().min(1)).default([]),
+    onCv: z.boolean().default(true),
     analytics: z
       .strictObject({
         actions: z

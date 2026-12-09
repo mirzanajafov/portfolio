@@ -1,0 +1,99 @@
+name: Keymaker
+order: 2
+hook: Zanzibar-style authorization in TypeScript, measured against SpiceDB
+summary: >-
+  Relationship-based authorization in the style of Google's Zanzibar, on one Postgres: a TypeScript
+  service with check, write, read, expand, lookup and watch calls, zookies against the new enemy
+  problem, caches keyed by revision and a flattened group index. A harness with 16 planted bugs
+  checks it against a plain reference evaluator, and I measured it against SpiceDB on one laptop.
+visibility: public
+links:
+  live: https://keymaker.najafov.dev
+  repo: https://github.com/mirzanajafov/keymaker
+stack: [NestJS, Fastify, PostgreSQL, Next.js]
+headline: four-hour-run
+facts:
+  - id: four-hour-run
+    text: In a four-hour run of 8,166,161 concurrent operations, a separate reference evaluator found no wrong answer, and the same harness caught each of the 16 bugs I planted in 20 of 20 seeds.
+    kind: measured
+    source: { file: README.md, section: Does it hold? }
+  - id: planted-bugs
+    text: Each of the 16 planted bugs is a switch in the engine, off by default, like a cache key that leaves out the revision. Over 20 seeds each, the harness needed a median of 19.5 to 10,713.5 operations before its first catch.
+    kind: measured
+    source: { file: README.md, section: Does it hold? }
+  - id: reference-evaluator
+    text: Every answer is checked against a reference evaluator kept apart from the engine, a plain loop to a fixed point that a lint rule stops from importing anything but the schema parser. A run with a zero coverage counter doesn't count.
+    kind: design
+    source: { file: README.md, section: Does it hold? }
+  - id: abort-signal-leak
+    text: "The first four-hour run died at 233 minutes on V8's heap limit: AbortSignal.any() over AbortSignal.timeout keeps every signal it derives. On a test world nesting far more any() calls, 22.6 a check, the fix ended at 14.5 MiB against 1,544.8."
+    kind: measured
+    source: { file: README.md, section: Does it hold? }
+  - id: zookie
+    text: A content write stores a zookie for a snapshot that already includes the revoke, and a check that carries it runs at a snapshot at least that fresh, so a cache that is behind can't show a removed user what was saved after.
+    kind: design
+    source: { file: README.md }
+  - id: revoke-window
+    text: The zookie covers content saved after a revoke, not the moment of it. With the default 1 s window, someone just removed can still read what was already there for up to one window.
+    kind: design
+    source: { file: README.md, section: Consistency and zookies }
+  - id: zookie-epoch
+    text: A zookie is 18 characters with no signature, since it carries no authority. Its epoch is for restores. A restore opens a new one, so a token from the lost history is refused instead of naming a different write.
+    kind: design
+    source: { file: README.md, section: Consistency and zookies }
+  - id: counter-row
+    text: A Postgres sequence isn't commit order, so revisions come from one counter row whose UPDATE holds its lock until commit. Revisions follow commit order with no gaps and stay plain integers, and writes are serial.
+    kind: design
+    source: { file: README.md, section: Revisions in Postgres }
+  - id: write-ceiling
+    text: The counter row took 209 writes a second with one writer, 213 with 16 and 185 with 64, while a per-tuple xid8 prototype reached 3,232 with 64. That ceiling is the price of plain integer revisions.
+    kind: measured
+    source: { file: README.md, section: How fast is it? }
+  - id: cache-keys
+    text: The answer cache and the cache of tuple lists the walk reads are both keyed by revision, so nothing is invalidated and nothing expires. Leaving the revision out of a key is the mistake the paper warns about, and two planted bugs do it.
+    kind: design
+    source: { file: README.md, section: The check }
+  - id: cycles
+    text: Groups may form cycles. A step that reaches an object already on its path returns no, the least fixed point. A result that depended on such a cut isn't cached or shared, and a walk deeper than 64 is an error, not a silent no.
+    kind: design
+    source: { file: README.md, section: The check }
+  - id: group-index
+    text: A flattened group index in memory, in the spirit of the paper's Leopard, keeps member-to-group and group-to-group maps and checks nested groups with one intersection, only for snapshots it has applied.
+    kind: design
+    source: { file: README.md, section: Nested groups }
+  - id: index-depth
+    text: In the index's own sessions, a check through a chain of 32 nested groups took 4.28 ms at p50 against the walk's 16.0, and Postgres spent 7.2 to 7.7 CPU seconds on that cell against 37.5 to 37.7.
+    kind: measured
+    source: { file: README.md, section: How fast is it? }
+  - id: spicedb
+    text: To compare, I ran SpiceDB v1.57.1 on the same laptop with the same schema and load. Its p50 beat my walk in 8 of 12 uncached rows and my index in 4. It won on shallow worlds, and my index won wherever groups were deep or wide.
+    kind: measured
+    source: { file: README.md, section: How fast is it? }
+  - id: dedup
+    text: When one user opens a folder's 200 documents at once, sharing in-flight work cut the queries a check 6.2 times and p50 from 593 ms to 112. For 2,000 different users opening one document it saved only 11% of the queries.
+    kind: measured
+    source: { file: README.md, section: How fast is it? }
+  - id: typescript-cost
+    text: The service is written in TypeScript with NestJS on Fastify, so each process has one event loop. NestJS costs about 0.16 to 0.19 ms of CPU a request on top of plain Fastify, and Go would have used every core in one process.
+    kind: measured
+    source: { file: README.md, section: Why TypeScript and HTTP }
+  - id: memory-caps
+    text: Under the demo's 256 MB limit, in one run at each setting with both caches overfilled, the service peaked at 228 MiB with the default caps and 104 MiB with both at 20,000, so production runs with 20,000.
+    kind: measured
+    source: { file: README.md, section: How fast is it? }
+  - id: demo
+    text: The demo is a small company in a sandbox per visitor. Opening a document shows the walk that allowed or denied it, step by step, and the race page plays the new enemy problem with the protection on and off.
+    kind: design
+    source: { file: README.md, section: The demo }
+  - id: demo-limits
+    text: The demo can't show speed at scale, a real race, the planted bugs, garbage collection, restores, deep or wide groups or a real sign-in. It plays the race in order, while the proof runs real interleavings.
+    kind: design
+    source: { file: README.md, section: The demo }
+  - id: one-laptop
+    text: There is one region and one Postgres primary, with no replicas, no distributed cache and no dispatch between processes. The worlds are generated, and every number comes from one laptop.
+    kind: design
+    source: { file: README.md, section: "Not done, and what I'd do next" }
+health: https://keymaker.najafov.dev/api/health
+knowledge:
+  - README.md
+onCv: false
