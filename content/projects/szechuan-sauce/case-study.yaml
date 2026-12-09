@@ -1,0 +1,66 @@
+problem: >-
+  The first minute of a flash sale is where a shop breaks: 1,000 items go on sale at a set time, and
+  tens of thousands of people press buy in the same second. Most of my work has been high-volume
+  Shopify and Wix stores, and "design a flash sale" is the classic system design question, usually
+  answered on a whiteboard. I wanted to answer it with numbers. The store owes its buyers four
+  things that day: never sell item 1,001, never lose a sale it confirmed, give everyone an answer,
+  and be fair about who gets one without letting bots take the drop.
+decisions:
+  - title: The plain UPDATE first, and the disk that caps it
+    body: >-
+      The approach I'd reach for first is one statement that decrements the stock where some is left
+      and inserts the reservation. Under READ COMMITTED an UPDATE that waited for a locked row
+      checks its WHERE again against the newest version, so two buyers can never both take the last
+      unit. No round trip happens under the lock, only the commit, and the lock is held until the
+      WAL is flushed, so the hot row sustained 200 purchases a second on a disk doing about 291
+      fsyncs. SELECT FOR UPDATE holds the lock across three round trips, and optimistic locking
+      still waits for it and retries at the busiest moment. I measure with synchronous_commit on,
+      because turning it off loses sales already confirmed.
+    facts: [update-ceiling, drop-10000, slow-postgres, optimistic]
+  - title: Redis, but never as the source of truth
+    body: >-
+      Redis pops a free slot in a Lua script, and Postgres stores the order with that slot. A
+      partial unique index lets a slot be held only once and a foreign key keeps slots between 1 and
+      N, so whatever Redis gets wrong, a lost write, a restart that went back in time or a slot
+      given back twice, costs a failed insert and a retry, never an oversell. A reconciler repairs
+      the set after Redis loses data. The price is in two places. Two requests from one account at
+      once pop two slots and one goes back, and a request that dies after its pop keeps its slot out
+      of sale for a 10-second grace. Through restarts, kills and wipes it still sold out in 0.56 to
+      0.59 s.
+    facts: [redis-not-truth, faults]
+  - title: A waiting room with a lottery before the start
+    body: >-
+      Without a room, 85 to 88% of the winners got a unit while someone who arrived earlier got
+      nothing, so reaction time decided, not the database. The room turns the stampede into a line:
+      a small proof of work to join, a signed ticket that carries the place, and admission at 0.8 of
+      what each approach sustained, never more than the units nobody else has been offered. Before
+      the start the line is a lottery, because strict first-come handed a bot fleet on 1,000
+      addresses 99.8% of the units, and the lottery held it to about its share. The price is time,
+      up to about two and a half times the admission floor, and a cap of three per address that also
+      turns away honest people.
+    facts: [fairness, bots, room-price, shared-address]
+  - title: Measured on my laptop, capped on a shared server
+    body: >-
+      On the server my other demos keep 1.5 to 2.6 of its four cores busy, so every series ran on my
+      laptop, with an open-loop load generator I checked against k6. The demo runs on that server
+      under CPU caps, 2.4 CPUs and about 830 MB in all. Its first drops sold 15 and 0 of 1,000,
+      because the cap froze the lock holder in the middle of its statement, and a whole core for
+      Postgres with a 30-second hold fixed it. The caps also made the rate limits fail open in the
+      burst while Redis answered fine, so while Redis does not answer, the API counts purchases in
+      its own memory. That holds only while production runs one API instance.
+    facts: [laptop-only, server-caps, fail-open]
+proof: >-
+  A checker that never fails proves nothing, so the naive approach is there to fail it, and it
+  oversold in every run, by 2,734 units at 10,000 buyers. The checker lives in its own package,
+  shares only the database and the approach names with the API, and replays every commit through a
+  logical replication slot. Nine more bugs, each planted in a test-only variant of the real code,
+  have a test the checker or a database constraint must catch. A campaign of 200 runs with a random
+  approach, fault and moment ended with 0 wrong verdicts, and all 81 fault runs got the verdict they
+  should.
+next: >-
+  The first thing I'd change is the queue at 50,000 buyers. In 8 probe runs it sold 0 of 1,000,
+  because the winners' payments waited in the same connection pool as the burst, their holds lapsed
+  and the closed line never offers a returned unit again. One fix is a lane of connections for
+  payments and polls, at the price of longer waits for purchases in the burst. The other is a line
+  that reopens for returned units, which breaks the promise that sold out is final. I'd also sample
+  Postgres's wait events, to see why an expired hold can go back up to 320 ms late.

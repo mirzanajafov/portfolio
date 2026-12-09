@@ -1,5 +1,5 @@
 name: Keymaker
-order: 2
+order: 3
 hook: Zanzibar-style authorization in TypeScript, measured against SpiceDB
 summary: >-
   Relationship-based authorization in the style of Google's Zanzibar, on one Postgres: a TypeScript

@@ -1,0 +1,18 @@
+- question: What happened when 10,000 buyers hit Szechuan Sauce in one second?
+  expects: [drop-10000]
+- question: How do you know Szechuan Sauce never oversold?
+  expects: [checker, campaign]
+- question: Why does the plain UPDATE in Szechuan Sauce top out at about 200 purchases a second?
+  expects: [update-ceiling]
+- question: Why did optimistic locking fail in Szechuan Sauce?
+  expects: [optimistic]
+- question: What happens in Szechuan Sauce when Redis loses data?
+  expects: [redis-not-truth, faults]
+- question: Is the Szechuan Sauce waiting room fair?
+  expects: [fairness, room-price]
+- question: How well does Szechuan Sauce keep bots out?
+  expects: [bots, shared-address]
+- question: How long does the Szechuan Sauce proof of work take on a phone?
+  expects: [pow]
+- question: What went wrong when you deployed Szechuan Sauce on a shared server?
+  expects: [server-caps, fail-open]

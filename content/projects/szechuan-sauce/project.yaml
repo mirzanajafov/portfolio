@@ -1,0 +1,91 @@
+name: Szechuan Sauce
+order: 2
+hook: A flash sale for 10,000 buyers, run six ways and checked from the WAL
+summary: >-
+  A flash sale of 1,000 units to 10,000 buyers in one second, built six ways on NestJS, Postgres and
+  Redis, one of them broken on purpose, with a waiting room, bot defenses and a checker that replays
+  every commit from the WAL. I measured every approach under the same load on my laptop, and the
+  demo runs under CPU caps on my shared server.
+visibility: public
+links:
+  live: https://szechuan.najafov.dev
+  repo: https://github.com/mirzanajafov/szechuan-sauce
+stack: [NestJS, Fastify, PostgreSQL, Redis, Next.js]
+headline: drop-10000
+facts:
+  - id: drop-10000
+    text: A single conditional UPDATE sold 1,000 units to 10,000 buyers arriving in one second in 4.1 s, with no errors or oversell, and Redis and a queue did it in 0.3 to 0.6 s.
+    kind: measured
+    source: { file: README.md, section: What the numbers say }
+  - id: update-ceiling
+    text: The plain UPDATE sustained 200 purchases a second at 8, 20 and 64 connections an instance, at most 275, 247 and 204, on a disk doing about 291 fsyncs a second. The hot row's ceiling is set by the disk, not by Postgres or Node.
+    kind: measured
+    source: { file: README.md, section: What the numbers say }
+  - id: optimistic
+    text: Optimistic locking never sold out a drop of 10,000 buyers. About 876 of the 1,000 units were still there when it ended, because 90% of the requests gave up, and it was the worst approach at every load.
+    kind: measured
+    source: { file: README.md, section: What the numbers say }
+  - id: laptop-only
+    text: Every series ran on my laptop. On the server my other demos keep 1.5 to 2.6 of its four cores busy, and a reference cell spread 107% to 247% at p50 within 45 minutes, against 2.1% for its throughput on the laptop.
+    kind: measured
+    source: { file: README.md, section: What the numbers say }
+  - id: checker
+    text: 'A checker in its own package replays every commit from the WAL through a logical replication slot and checks four things: no oversell at any moment, no lost stock, one item per account, and every confirmed purchase in Postgres.'
+    kind: design
+    source: { file: README.md, section: How I know nothing was oversold }
+  - id: campaign
+    text: The naive approach is broken on purpose and has to fail the checker in every run, and it does, by 2,734 units at 10,000 buyers. A campaign of 200 runs, each with a random approach, fault and moment, ended with 0 wrong verdicts.
+    kind: measured
+    source: { file: README.md, section: How I know nothing was oversold }
+  - id: redis-not-truth
+    text: Redis hands out slots, and Postgres holds the truth. A reservation carries its slot under a partial unique index and a foreign key, so a lost write or a restart that went back in time costs a failed insert and a retry, never an oversell.
+    kind: design
+    source: { file: README.md, section: Six ways to take the last packet }
+  - id: faults
+    text: I killed an API instance, the worker and Redis in four ways and slowed Postgres in the middle of drops. All 81 runs got the verdict they should, and through every Redis fault the Redis approach still sold out in 0.56 to 0.59 s.
+    kind: measured
+    source: { file: README.md, section: Faults in the middle of a drop }
+  - id: slow-postgres
+    text: With 5 ms added to Postgres each way, the single-statement UPDATE sold out in 3.9 s, against 4.3 through the same proxy with no delay. SELECT FOR UPDATE went from 5.3 to 14.6 s, paying the delay three times under the lock.
+    kind: measured
+    source: { file: README.md, section: Faults in the middle of a drop }
+  - id: fairness
+    text: Without the room, 85 to 88% of winners got a unit while someone who arrived earlier got nothing. With it, under the UPDATE, FOR UPDATE, Redis and queue approaches, nobody who arrived after the start beat anyone who arrived before.
+    kind: measured
+    source: { file: README.md, section: The waiting room }
+  - id: room-price
+    text: The room's price is time. Admission at 0.8 of capacity sets a floor of 6.25 s for 1,000 units at 160 a second, and units coming back stretched runs to up to about two and a half times theirs, 27 s for SELECT FOR UPDATE at 80 a second.
+    kind: measured
+    source: { file: README.md, section: The waiting room }
+  - id: bots
+    text: Against a simulated fleet on 1,000 addresses, strict first-come before the start gave it 99.8% of the units, and the room with no limits 64%. With every defense and a lottery before the start it got about 37%, about its share of the line.
+    kind: measured
+    source: { file: README.md, section: Bots }
+  - id: pow
+    text: The proof of work to join takes a script 296 ms at the median on one laptop core and my phone, an iPhone 16 Pro, about 980 ms. The API checks a solution in 11 µs, so it slows a bot down and costs the server almost nothing.
+    kind: measured
+    source: { file: README.md, section: Bots }
+  - id: shared-address
+    text: The cap of three places in the line per address costs honest people. In every bot run with the room and the limits on, it turned away 1,190 of 11,000 people, 10.8%, before the fleet did anything, and a carrier NAT would turn away more.
+    kind: measured
+    source: { file: README.md, section: Bots }
+  - id: server-caps
+    text: On my shared server the first two drops sold 15 and 0 of 1,000, because Postgres's CPU cap froze the lock's holder mid-statement. With a whole core for Postgres and 30 s holds a drop sold out in 85 s, and in 79 with the API at 0.6.
+    kind: measured
+    source: { file: README.md, section: Running it next to my other apps }
+  - id: fail-open
+    text: With the API at 0.4 CPU on Docker's 100 ms period and a 50 ms timeout, the rate limits failed open 36 times in one burst while Redis answered fine. Now the API counts purchases in its own memory while Redis does not answer.
+    kind: measured
+    source: { file: README.md, section: Running it next to my other apps }
+  - id: queue-50000
+    text: At 50,000 buyers the queue sold 0 of 1,000 units in 8 probe runs. Winners' payments waited in the same connection pool as the burst, 8.9 s at the median, so their 10-second holds lapsed, and the closed line never offered those units again.
+    kind: measured
+    source: { file: README.md, section: What I'd change }
+  - id: simulated
+    text: Postgres, Redis, the two API instances and workers, the kills and the added latency are real. The buyers, the bots, payment, the lab's addresses and the short holds are simulated, and no money exists anywhere.
+    kind: design
+    source: { file: README.md, section: What's real and what's simulated }
+health: https://szechuan.najafov.dev/api/health
+knowledge:
+  - README.md
+onCv: false
