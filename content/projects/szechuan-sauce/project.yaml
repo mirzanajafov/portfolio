@@ -22,7 +22,7 @@ facts:
     kind: measured
     source: { file: README.md, section: What the numbers say }
   - id: optimistic
-    text: Optimistic locking never sold out a drop of 10,000 buyers. About 876 of the 1,000 units were still there when it ended, because 90% of the requests gave up, and it was the worst approach at every load.
+    text: Optimistic locking didn't sell out a drop of 10,000 buyers. About 876 of the 1,000 units were still there when it ended, because 90% of the requests gave up, and it was the worst approach at every load.
     kind: measured
     source: { file: README.md, section: What the numbers say }
   - id: laptop-only
@@ -30,15 +30,15 @@ facts:
     kind: measured
     source: { file: README.md, section: What the numbers say }
   - id: checker
-    text: 'A checker in its own package replays every commit from the WAL through a logical replication slot and checks four things: no oversell at any moment, no lost stock, one item per account, and every confirmed purchase in Postgres.'
+    text: 'A checker in its own package replays every commit from the WAL through a logical replication slot and checks four things: nothing oversold at any moment, no lost stock, one item per account, and every confirmed purchase in Postgres.'
     kind: design
     source: { file: README.md, section: How I know nothing was oversold }
   - id: campaign
-    text: The naive approach is broken on purpose and has to fail the checker in every run, and it does, by 2,734 units at 10,000 buyers. A campaign of 200 runs, each with a random approach, fault and moment, ended with 0 wrong verdicts.
+    text: The naive approach is broken on purpose and has to fail the checker in every run, and it does, by 2,734 units at 10,000 buyers. A campaign of 200 runs, each with a random approach, fault and moment, gave the right verdict every time.
     kind: measured
     source: { file: README.md, section: How I know nothing was oversold }
   - id: redis-not-truth
-    text: Redis hands out slots, and Postgres holds the truth. A reservation carries its slot under a partial unique index and a foreign key, so a lost write or a restart that went back in time costs a failed insert and a retry, never an oversell.
+    text: Redis hands out slots, and Postgres holds the truth. A reservation carries its slot under a partial unique index and a foreign key, so a lost write or a slot given back twice costs a failed insert and a retry, never an oversell.
     kind: design
     source: { file: README.md, section: Six ways to take the last packet }
   - id: faults
@@ -46,7 +46,7 @@ facts:
     kind: measured
     source: { file: README.md, section: Faults in the middle of a drop }
   - id: slow-postgres
-    text: With 5 ms added to Postgres each way, the single-statement UPDATE sold out in 3.9 s, against 4.3 through the same proxy with no delay. SELECT FOR UPDATE went from 5.3 to 14.6 s, paying the delay three times under the lock.
+    text: With 5 ms added to Postgres each way, the single-statement UPDATE sold out in 3.9 s, against 4.3 through the same proxy with no delay. SELECT FOR UPDATE slowed from 5.3 to 14.6 s, paying the delay three times under the lock.
     kind: measured
     source: { file: README.md, section: Faults in the middle of a drop }
   - id: fairness
@@ -58,7 +58,7 @@ facts:
     kind: measured
     source: { file: README.md, section: The waiting room }
   - id: bots
-    text: Against a simulated fleet on 1,000 addresses, strict first-come before the start gave it 99.8% of the units, and the room with no limits 64%. With every defense and a lottery before the start it got about 37%, about its share of the line.
+    text: Against a bot fleet on 1,000 addresses, strict first-come before the start gave it 99.8% of the units, and the room with no limits 64%. With every defense and a lottery before the start it got about 37%, about its share of the line.
     kind: measured
     source: { file: README.md, section: Bots }
   - id: pow
@@ -78,7 +78,7 @@ facts:
     kind: measured
     source: { file: README.md, section: Running it next to my other apps }
   - id: queue-50000
-    text: At 50,000 buyers the queue sold 0 of 1,000 units in 8 probe runs. Winners' payments waited in the same connection pool as the burst, 8.9 s at the median, so their 10-second holds lapsed, and the closed line never offered those units again.
+    text: At 50,000 buyers the queue sold 0 of 1,000 units in 8 probe runs. Winners' payments waited in the same connection pool as the burst, 8.9 s at the median, so their 10-second holds lapsed, and the closed line didn't offer those units again.
     kind: measured
     source: { file: README.md, section: What I'd change }
   - id: simulated
